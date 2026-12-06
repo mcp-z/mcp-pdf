@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.5.0] - 2026-12-06
+
+### Changed
+
+- PDFs are rendered with PDFKit 0.21, which brings its bug fixes, including gradients, text decoration placement and named-destination links in Chrome and qpdf.
+
+### Fixed
+
+- A PNG whose last few bytes are cut off is rejected when its dimensions are read, instead of failing later while the PDF is being written.
+
 ## [3.4.2]
 
 ### Changed

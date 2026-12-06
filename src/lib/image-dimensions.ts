@@ -11,7 +11,7 @@
  * anything else  → throws 'Unknown image format.'
  *
  * The parsers below mirror, step for step, the dimension logic of the
- * installed PDFKit 0.20.2 (the JPEG constructor scan loop in
+ * installed PDFKit 0.21.0 (the JPEG constructor scan loop in
  * lib/image/jpeg.js and the chunk walk of the png-js constructor used by
  * lib/image/png.js), so for every file PDFKit embeds, the dimensions we
  * report are identical to the /Width /Height PDFKit writes to the output
@@ -45,14 +45,14 @@ export interface ImageDimensions {
 /**
  * Parse PNG dimensions from a buffer.
  *
- * Mirrors the chunk walk of the png-js constructor used by PDFKit 0.20.2
+ * Mirrors the chunk walk of the png-js constructor used by PDFKit 0.21.0
  * (new PNG(data) in lib/image/png.js), step for step:
  *   - walks chunks from offset 8 (the signature is gated by the caller);
  *   - each chunk is [size:4][type:4][payload:size][crc:4];
  *   - an IHDR's 13-byte payload is read at fixed offsets
  *     ([width:4][height:4][bitDepth][colorType][compression][filter]
  *     [interlace]) - as in png-js, a later IHDR overwrites an earlier one;
- *   - IEND ends the walk (its size/CRC are never consumed);
+ *   - IEND ends the walk, but only once its full 12 bytes are present (0.21 rejects a cut-off CRC);
  *   - a chunk whose size+payload+CRC would run past the end returns null
  *     (png-js throws 'Incomplete or corrupt PNG file' there, so PDFKit
  *     rejects the file - we fail early with a clear error instead).
@@ -74,6 +74,7 @@ function parsePngDimensions(buffer: Buffer): ImageDimensions | null {
 
     if (t0 === 0x49 && t1 === 0x45 && t2 === 0x4e && t3 === 0x44) {
       // 'IEND' - png-js returns here
+      if (pos + 12 > buffer.length) return null;
       return dims;
     }
 
@@ -97,7 +98,7 @@ function parsePngDimensions(buffer: Buffer): ImageDimensions | null {
 /**
  * Parse JPEG dimensions from a buffer.
  *
- * Mirrors the scan loop of the JPEG constructor in PDFKit 0.20.2
+ * Mirrors the scan loop of the JPEG constructor in PDFKit 0.21.0
  * (lib/image/jpeg.js), step for step:
  *   - skip every byte until the next 0xff (the oracle skips any padding,
  *     including null bytes);
