@@ -18,28 +18,10 @@ const engine = new Liquid({
 });
 
 /**
- * Type for custom helper functions (LiquidJS filter style)
- * In LiquidJS: {{ value | filterName: arg1, arg2 }}
- * fn receives: (context, value, arg1, arg2)
- */
-export type HelperFn = (context: Record<string, unknown>, value: string, ...args: string[]) => unknown;
-
-/**
  * Register a custom filter
  */
 export function registerFilter(name: string, fn: (value: unknown, ...args: unknown[]) => unknown): void {
   engine.registerFilter(name, fn);
-}
-
-/**
- * Register a custom helper as a LiquidJS filter
- * Usage: {{ value | helperName: arg1, arg2 }}
- */
-export function registerHelper(name: string, fn: HelperFn): void {
-  engine.registerFilter(name, (value: unknown, ...args: unknown[]) => {
-    // Pass empty context for filter usage, value as second param
-    return fn({}, String(value ?? ''), ...args.map((a) => String(a ?? '')));
-  });
 }
 
 /**

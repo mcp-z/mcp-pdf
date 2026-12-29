@@ -91,7 +91,7 @@
     "dejavu-fonts-ttf": "^2.37.3",
     "fs-remove-compat": "^1.0.4",
     "get-port": "7.2.0",
-    "json-schema-to-typescript": "^16.0.0",
+    "json-schema-to-typescript": "^17.0.2",
     "node-version-use": "^2.4.7",
     "ts-dev-stack": "^1.22.1",
     "tsds-config": "^1.0.4"

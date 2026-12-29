@@ -32,6 +32,29 @@ describe('template errors', () => {
   });
 });
 
+describe('built-in filters', () => {
+  const cases: Array<[string, string, Record<string, unknown>, string]> = [
+    ['uppercase', '{{ v | uppercase }}', { v: 'abC' }, 'ABC'],
+    ['lowercase', '{{ v | lowercase }}', { v: 'AbC' }, 'abc'],
+    ['capitalize leaves the rest alone', '{{ v | capitalize }}', { v: 'hELLO world' }, 'HELLO world'],
+    ['trim', '[{{ v | trim }}]', { v: '  hi  ' }, '[hi]'],
+    ['join defaults to ", "', '{{ v | join }}', { v: ['a', 'b', 'c'] }, 'a, b, c'],
+    ['join with a separator', '{{ v | join: " / " }}', { v: ['a', 'b'] }, 'a / b'],
+    ['join passes a non-array through', '{{ v | join }}', { v: 'solo' }, 'solo'],
+    ['filters treat a missing value as empty', '[{{ v | uppercase }}]', {}, '[]'],
+  ];
+  for (const [name, template, context, expected] of cases) {
+    it(name, () => assert.strictEqual(render(template, context), expected));
+  }
+});
+
+describe('raw', () => {
+  it('bypasses markdown escaping that plain output gets', () => {
+    assert.strictEqual(render('{{ v }}', { v: '**x**' }), '\\*\\*x\\*\\*');
+    assert.strictEqual(render('{{ v | raw }}', { v: '**x**' }), '**x**');
+  });
+});
+
 function styled(markdown: string): Array<[string, string]> {
   return tokensToStyledSegments(tokenizeMarkdown(markdown)).map((seg) => [seg.content, seg.type === 'link' ? `link:${seg.url}` : seg.bold ? 'bold' : 'plain']);
 }

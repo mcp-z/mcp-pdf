@@ -19,6 +19,20 @@ describe('validateResume', () => {
     assert.ok(result.errors?.length);
   });
 
+  const invalid: Array<[string, unknown]> = [
+    ['null', null],
+    ['a string', 'resume'],
+    ['an array', [{ basics: { name: 'A' } }]],
+    ['a section of the wrong type', { work: 'not an array' }],
+  ];
+  for (const [name, input] of invalid) {
+    it(`reports ${name} as invalid`, () => {
+      const result = validateResume(input);
+      assert.strictEqual(result.valid, false);
+      assert.ok(result.errors && result.errors.length > 0);
+    });
+  }
+
   it('throws when the schema file is missing instead of calling the resume invalid', () => {
     assert.throws(() => validateResume({ basics: { name: 'A' } }, join(dir, 'missing.schema.json')), /ENOENT/);
   });
