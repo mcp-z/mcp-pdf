@@ -2,7 +2,7 @@
  * Resume JSON Schema validator using AJV
  */
 
-import Ajv from 'ajv';
+import { Ajv, type ErrorObject } from 'ajv';
 import addFormats from 'ajv-formats';
 import { readFileSync } from 'fs';
 import moduleRoot from 'module-root-sync';
@@ -18,6 +18,7 @@ const ajv = new Ajv({
   verbose: true,
   strict: false,
 });
+// @ts-expect-error ajv-formats types describe its ES module build as CommonJS
 addFormats(ajv);
 
 const DEFAULT_SCHEMA_PATH = join(packageRoot, 'assets/resume.schema.json');
@@ -62,7 +63,7 @@ export function validateResume(resume: unknown, schemaPath?: string): Validation
   const validate = getValidator(schemaPath);
 
   if (!validate(resume)) {
-    const errors = validate.errors?.map((error) => {
+    const errors = validate.errors?.map((error: ErrorObject) => {
       const path = error.instancePath || 'root';
       const message = error.message || 'Unknown error';
       return `${path}: ${message}`;

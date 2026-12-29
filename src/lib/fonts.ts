@@ -152,8 +152,10 @@ function registerFontFile(doc: PDFKit.PDFDocument, fontPath: string): FontConfig
     return faces.filter((f) => isBoldFace(f) === bold && isItalicFace(f) === italic).sort((a, b) => distance(a) - distance(b))[0];
   };
   const register = (face: Font): string => {
-    doc.registerFont(face.postscriptName, fontPath, isCollection ? face.postscriptName : undefined);
-    return face.postscriptName;
+    const name = face.postscriptName;
+    if (name === null) throw new Error(`Font ${fontPath} has a face with no PostScript name, which PDFKit needs to register and select it`);
+    doc.registerFont(name, fontPath, isCollection ? name : undefined);
+    return name;
   };
 
   const regularFace = find(false, false) ?? faces[0];

@@ -11,7 +11,9 @@ const pkg = readPkg();
 
 // @mcp-z/server is requireable at the >=20 floor; deferred so --version/--help (handled via
 // version-help.ts, never this file) load neither it nor its transitive graph.
-const _require = typeof require === 'undefined' ? Module.createRequire(import.meta.url) : require;
+// `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
+// sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
+const _require = typeof require !== 'undefined' && require !== global.require ? require : Module.createRequire(import.meta.url);
 
 /**
  * Parse PDF server configuration from CLI arguments and environment.

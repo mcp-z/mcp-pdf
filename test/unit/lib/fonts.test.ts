@@ -715,8 +715,8 @@ describe('fonts.setupFonts with a font file', (): void => {
     assert.ok(names.length > 0 && names.every((n) => n === 'DejaVuSans'), `expected only DejaVuSans, got ${names.join(', ')}`);
   });
 
-  it('embeds the auto-detected system font', async function (): Promise<void> {
-    if (!fonts.getSystemFont()) this.skip();
+  it('embeds the auto-detected system font', async (): Promise<void> => {
+    assert.ok(fonts.getSystemFont(), 'no system font found: install DejaVu Sans or Noto Sans (Linux), or use macOS/Windows system fonts; the candidate paths are in getSystemFont (src/lib/fonts.ts)');
     const names = embeddedFontNames(await renderToBuffer('auto', 'Привет мир'));
     assert.ok(names.length > 0 && !names.includes('Helvetica'), `expected the system font, got ${names.join(', ')}`);
   });
