@@ -11,6 +11,7 @@ import { downloadFile, isPublicAddress, MAX_DOWNLOAD_BYTES, readWithLimit } from
 
 const DEJAVU_URL = 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf';
 const REDIRECTING_URL = 'https://github.com/senotrusov/dejavu-fonts-ttf/raw/master/ttf/DejaVuSans.ttf';
+const EMPTY_URL = 'https://cdn.jsdelivr.net/npm/pino@10.4.0/.nojekyll';
 const DEJAVU = readFileSync(join(process.cwd(), 'node_modules', 'dejavu-fonts-ttf', 'ttf', 'DejaVuSans.ttf'));
 
 describe('isPublicAddress', () => {
@@ -94,6 +95,11 @@ describe('downloadFile', () => {
 
   it('leaves nothing in the cache when the download fails', async () => {
     await assert.rejects(downloadFile('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/does-not-exist.ttf', cacheDir), /HTTP 404/);
+    assert.deepStrictEqual(existsSync(cacheDir) ? readdirSync(cacheDir) : [], []);
+  });
+
+  it('rejects an empty download naming the URL and caches nothing', async () => {
+    await assert.rejects(downloadFile(EMPTY_URL, cacheDir), { message: `Download returned an empty file: ${EMPTY_URL}` });
     assert.deepStrictEqual(existsSync(cacheDir) ? readdirSync(cacheDir) : [], []);
   });
 

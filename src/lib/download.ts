@@ -90,7 +90,9 @@ async function fetchFile(url: string): Promise<Buffer> {
       response.destroy();
       throw new Error(`File is larger than ${MAX_DOWNLOAD_BYTES} bytes: ${current.href}`);
     }
-    return readWithLimit(response, MAX_DOWNLOAD_BYTES);
+    const content = await readWithLimit(response, MAX_DOWNLOAD_BYTES);
+    if (content.length === 0) throw new Error(`Download returned an empty file: ${current.href}`);
+    return content;
   }
   throw new Error(`Download redirected more than ${MAX_REDIRECTS} times: ${url}`);
 }

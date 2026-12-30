@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.5.3] - 2026-12-29
+
+### Fixed
+
+- A URL that returns an empty file now fails with "Download returned an empty file: <url>" instead of an internal cache verification message.
+
 ## [3.5.2] - 2026-12-29
 
 ### Fixed
@@ -22,6 +28,7 @@
 ### Changed
 
 - Downloaded fonts and images are cached through `staged-cache`. A cached file counts as a hit only when it is a non-empty file; an empty file or a folder in its place is replaced by a fresh download instead of being returned.
+- A URL that returns an empty file now fails the download instead of saving the empty file.
 
 ### Fixed
 
