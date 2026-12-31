@@ -60,6 +60,14 @@
 </tr>
 </tbody>
 </table>
+<h2 id="files-a-caller-can-reach" class="tsd-anchor-link">Files a caller can reach<a href="#files-a-caller-can-reach" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Over <strong>stdio</strong> the caller is on the same machine, so local paths work: a font file path, an image file path, and a PDF path or <code>file://</code> link for <code>pdf-image</code>.</p>
+<p>Over <strong>HTTP</strong> a caller cannot make the server open its own files:</p>
+<ul>
+<li><code>pdf-image</code> renders only a PDF this server made, given as the link (<code>uri</code>) or stored name (<code>documentId</code>) that <code>pdf-document</code>, <code>pdf-layout</code> or <code>pdf-resume</code> returned. Any other path or link is refused.</li>
+<li><code>font</code> takes a standard font name, <code>auto</code> or an https link to a font file; a local font path is never opened (it is refused, or ignored in favour of the default font).</li>
+<li><code>imagePath</code> takes an https link; a local path is refused.</li>
+</ul>
 <h2 id="external-resources" class="tsd-anchor-link">External resources<a href="#external-resources" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>None.</p>
 <h2 id="prompts" class="tsd-anchor-link">Prompts<a href="#prompts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -93,6 +101,7 @@
 <li><a href="#transports"><span>Transports</span></a></li>
 <li><a href="#first-use"><span>First use</span></a></li>
 <li><a href="#tool-summary"><span>Tool summary</span></a></li>
+<li><a href="#files-a-caller-can-reach"><span>Files a caller can reach</span></a></li>
 <li><a href="#external-resources"><span>External resources</span></a></li>
 <li><a href="#prompts"><span>Prompts</span></a></li>
 <li><a href="#resources"><span>Resources</span></a></li>
