@@ -67,6 +67,7 @@
 <li><code>pdf-image</code> renders only a PDF this server made, given as the link (<code>uri</code>) or stored name (<code>documentId</code>) that <code>pdf-document</code>, <code>pdf-layout</code> or <code>pdf-resume</code> returned. Any other path or link is refused.</li>
 <li><code>font</code> takes a standard font name, <code>auto</code> or an https link to a font file; a local font path is never opened (it is refused, or ignored in favour of the default font).</li>
 <li><code>imagePath</code> takes an https link; a local path is refused.</li>
+<li><code>pdf-resume</code> templates (<code>sections.sections[].template</code> and <code>sections.fieldTemplates</code>) never read files, over either transport: Liquid <code>{% include %}</code>, <code>{% render %}</code> and <code>{% layout %}</code> fail the call, naming the template.</li>
 </ul>
 <h2 id="external-resources" class="tsd-anchor-link">External resources<a href="#external-resources" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>None.</p>
