@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.6.1] - 2026-12-31
+
+### Changed
+
+- Called directly without a server context, `text-measure` treats the caller as remote and refuses a local font path.
+
+### Fixed
+
+- **Security:** a `pdf-resume` template (`sections.sections[].template` or `sections.fieldTemplates`) could read files from the server's working directory with Liquid `{% include %}`, `{% render %}` or `{% layout %}` and print them into the PDF, so an HTTP caller could read the server's files, such as a `.env` or another server's saved tokens. This was so in every earlier version, 3.6.0 included. Templates now never read files; such a tag fails the call naming the template. `liquidjs` ^10.15.0 is now required, the first release that honours the option this fix uses.
+
 ## [3.6.0] - 2026-12-31
 
 ### Changed

@@ -7,7 +7,11 @@ import { Liquid } from 'liquidjs';
 import { escapeMarkdown } from './markdown.ts';
 
 // Templates produce markdown: every inserted value is escaped to render as written, unless piped through `raw`.
+// `templates: {}` looks templates up in an empty in-memory mapping, so `{% include %}`, `{% render %}` and `{% layout %}`
+// never read the server's disk (without it LiquidJS reads any file under the working directory). Needs liquidjs >= 10.15.0:
+// earlier versions ignore the option.
 const engine = new Liquid({
+  templates: {},
   outputEscape: (value: unknown) => escapeMarkdown(String(value ?? '')),
   strictFilters: false,
   strictVariables: false,

@@ -73,6 +73,7 @@ Over **HTTP** a caller cannot make the server open its own files:
 - `pdf-image` renders only a PDF this server made, given as the link (`uri`) or stored name (`documentId`) that `pdf-document`, `pdf-layout` or `pdf-resume` returned. Any other path or link is refused.
 - `font` takes a standard font name, `auto` or an https link to a font file; a local font path is never opened (it is refused, or ignored in favour of the default font).
 - `imagePath` takes an https link; a local path is refused.
+- `pdf-resume` templates (`sections.sections[].template` and `sections.fieldTemplates`) never read files, over either transport: Liquid `{% include %}`, `{% render %}` and `{% layout %}` fail the call, naming the template.
 
 ## External resources
 
