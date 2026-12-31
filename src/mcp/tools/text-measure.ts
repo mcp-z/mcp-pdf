@@ -11,10 +11,12 @@ import PDFDocument from 'pdfkit';
 import { z } from 'zod';
 import { DEFAULT_TEXT_FONT_SIZE } from '../../constants.ts';
 import { registerEmojiFont } from '../../lib/emoji-renderer.ts';
+import { assertFontSource } from '../../lib/font-source.ts';
 import { hasEmoji, setupFonts } from '../../lib/fonts.ts';
 import { FONT_OPTION_DESCRIPTION, MARKDOWN_OPTION_DESCRIPTION } from '../../lib/pdf-core.ts';
 import { measureText, type TextRenderConfig } from '../../lib/pdf-helpers.ts';
 import { styleFace } from '../../lib/text-style.ts';
+import type { StorageExtra } from '../../types.ts';
 
 // ============================================================================
 // Schemas
@@ -65,10 +67,13 @@ export type Input = z.infer<typeof inputSchema>;
 export type Output = z.infer<typeof outputSchema>;
 
 export default function createTool() {
-  async function handler(args: Input): Promise<CallToolResult> {
+  async function handler(args: Input, extra?: StorageExtra): Promise<CallToolResult> {
     const { items, font, markdown = true } = args;
 
     try {
+      // A local font path would let an HTTP caller make the server open its own files; with no storage context, assume HTTP
+      assertFontSource(font, extra?.storageContext.transport.type ?? 'http');
+
       // Create a temporary PDFDocument for measurements (not saved)
       const doc = new PDFDocument({ size: 'LETTER' });
 

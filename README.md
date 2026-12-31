@@ -64,6 +64,16 @@ The tool returns a file URI and metadata for the generated PDF. See the [complet
 | `pdf-image` | Render PDF pages to PNG |
 | `text-measure` | Measure text before layout |
 
+## Files a caller can reach
+
+Over **stdio** the caller is on the same machine, so local paths work: a font file path, an image file path, and a PDF path or `file://` link for `pdf-image`.
+
+Over **HTTP** a caller cannot make the server open its own files:
+
+- `pdf-image` renders only a PDF this server made, given as the link (`uri`) or stored name (`documentId`) that `pdf-document`, `pdf-layout` or `pdf-resume` returned. Any other path or link is refused.
+- `font` takes a standard font name, `auto` or an https link to a font file; a local font path is never opened (it is refused, or ignored in favour of the default font).
+- `imagePath` takes an https link; a local path is refused.
+
 ## External resources
 
 None.

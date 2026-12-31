@@ -13,6 +13,7 @@
 import { type CallToolResult, getFileUri, ProtocolError, ProtocolErrorCode, type ToolModule, writeFile } from '@mcp-z/server';
 import { z } from 'zod';
 import { DEFAULT_HEADING_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE, type Margins, type PageSizePreset } from '../../constants.ts';
+import { assertFontSource } from '../../lib/font-source.ts';
 import { resolveImageDimensions } from '../../lib/image-dimensions.ts';
 import { resolveContentImages } from '../../lib/image-source.ts';
 import { createPDFDocument, FONT_OPTION_DESCRIPTION, MARKDOWN_OPTION_DESCRIPTION, type PDFOutput, pdfOutputSchema, type TextBaseItem, textItemConfig, validateContentText } from '../../lib/pdf-core.ts';
@@ -100,6 +101,9 @@ export default function createTool() {
     const overflowBehavior = layout?.overflow ?? 'auto';
 
     try {
+      // A local font path would let an HTTP caller make the server open its own files
+      assertFontSource(font, transport.type);
+
       // Images become local files first: URLs are downloaded, local paths are honored over stdio only
       const content = await resolveContentImages(requestedContent, transport.type);
 

@@ -8,11 +8,11 @@
  * Full scale (1.0) provides detailed view but larger file size.
  */
 
-import { type CallToolResult, getFileUri, ProtocolError, ProtocolErrorCode, type ToolModule, writeFile } from '@mcp-z/server';
-import { existsSync } from 'fs';
+import { type CallToolResult, getFileUri, ProtocolError, ProtocolErrorCode, parseStoredName, type ToolModule, writeFile } from '@mcp-z/server';
 import { basename } from 'path';
 import { type PngPageOutput, pdfToPng } from 'pdf-to-png-converter';
 import { z } from 'zod';
+import { resolvePdfSource } from '../../lib/pdf-source.ts';
 import type { StorageExtra } from '../../types.ts';
 
 // ============================================================================
@@ -25,7 +25,7 @@ const pagesSchema = z
   .describe('Pages to render: single number (e.g., 1), array (e.g., [1, 3, 5]), or "all". Default: 1');
 
 const inputSchema = z.object({
-  pdfPath: z.string().describe('Absolute path to the PDF file'),
+  pdfPath: z.string().describe('The PDF to render. Over HTTP: the link (uri) or stored name that a pdf-document, pdf-layout or pdf-resume call returned; nothing else is accepted. Over stdio: that link, or a path to any PDF on this machine.'),
   pages: pagesSchema,
   viewportScale: z.number().min(0.1).max(3.0).optional().describe('Scale factor for the image. Recommended: 0.25 (thumbnail, ~150px wide, smallest), 0.5 (preview, ~300px wide, good balance), 1.0 (full size, ~612px wide). Default: 0.5'),
 });
@@ -49,6 +49,8 @@ const config = {
   description: `Generate PNG image(s) from PDF pages.
 
 Use this to visually verify PDF output without opening external applications.
+
+**Which PDF:** over HTTP, pass the \`uri\` (link) or the stored name (\`documentId\`) that a pdf-document, pdf-layout or pdf-resume call returned; any other path or link is refused. Over stdio, also a file path (absolute or relative) to any PDF on this machine.
 
 **Pages Options:**
 - Single page: \`pages: 1\` or \`pages: 3\`
@@ -76,16 +78,19 @@ export default function createTool() {
     const { pdfPath, pages = 1, viewportScale = 0.5 } = args;
 
     try {
-      // Validate PDF exists
-      if (!existsSync(pdfPath)) {
-        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `PDF file not found: ${pdfPath}`);
+      // Over HTTP only a PDF this server made is accepted; over stdio any path, and the file:// link the pdf-* tools return
+      let pdfFile: string;
+      try {
+        pdfFile = resolvePdfSource(pdfPath, storageContext);
+      } catch (error) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, error instanceof Error ? error.message : String(error));
       }
 
       // Determine pages to process
       let pagesToProcess: number[];
       if (pages === 'all') {
         // Metadata-only pass never calls page.render(), so it's unaffected by the concurrency defect below.
-        const metadata = await pdfToPng(pdfPath, { viewportScale, verbosityLevel: 0, returnMetadataOnly: true });
+        const metadata = await pdfToPng(pdfFile, { viewportScale, verbosityLevel: 0, returnMetadataOnly: true });
         pagesToProcess = metadata.map((page) => page.pageNumber);
       } else if (typeof pages === 'number') {
         pagesToProcess = [pages];
@@ -96,7 +101,7 @@ export default function createTool() {
       // One pdfToPng() call per page: Node 20's pdfjs-dist fake-worker hangs on concurrent page.render() calls sharing a PDFDocumentProxy.
       const pngPages: PngPageOutput[] = [];
       for (const pageNumber of pagesToProcess) {
-        const rendered = await pdfToPng(pdfPath, {
+        const rendered = await pdfToPng(pdfFile, {
           viewportScale,
           pagesToProcess: [pageNumber],
           verbosityLevel: 0,
@@ -108,7 +113,8 @@ export default function createTool() {
         throw new ProtocolError(ProtocolErrorCode.InternalError, 'Failed to render any pages. The PDF may be empty or invalid.');
       }
 
-      const pdfBasename = basename(pdfPath, '.pdf');
+      // Over HTTP the file is a stored name, `{id}~{name}.pdf`: name the pages after {name}
+      const pdfBasename = basename(transport.type === 'stdio' ? pdfFile : parseStoredName(basename(pdfFile), '~').filename, '.pdf');
       const images: z.infer<typeof imageResultSchema>[] = [];
 
       for (const pngPage of pngPages) {

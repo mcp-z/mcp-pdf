@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.6.0] - 2026-12-31
+
+### Changed
+
+- **Over HTTP, `pdf-image` renders only a PDF this server made.** `pdfPath` takes the link (`uri`) or the stored name (`documentId`) that `pdf-document`, `pdf-layout` or `pdf-resume` returned, and it must be a file directly inside the file store. Absolute and relative paths, `file://` links, links to other hosts or routes, names with `..` or encoded separators, and a symlink that leads out of the store are refused before any file is opened, with a message that says nothing about what exists elsewhere. Before, any path on the server's disk that was a PDF could be rendered by an HTTP caller. Over stdio nothing is taken away: absolute and relative paths still open, and the `file://` link the pdf-* tools return is now accepted too, including names with spaces and Unicode.
+- **Over HTTP, a local `font` path is refused** by `pdf-document`, `pdf-layout`, `pdf-resume` and `text-measure` with "Local font paths are only available when the server runs over stdio" (an absolute path, Windows drive or UNC path, or `file://` link). Standard fonts, `auto` and https font links work as before, and over stdio a font path still works. Over HTTP a local font path is never opened: the forms above are refused, and any other name that is not a standard font, `auto` or an https link is ignored and the default font is used. Over stdio, a font path with a lower-case Windows drive letter (`c:\fonts\x.ttf`) now opens instead of silently falling back to the default font. Local image paths were already refused over HTTP.
+- Over HTTP, `pdf-image` names the pages it renders after the PDF's original filename (`<id>~report-p1.png`) instead of repeating the PDF's own stored id (`<id>~<old id>~report-p1.png`). Over stdio the names are unchanged.
+- **Links to names containing `#`, `?` or `%` need `@mcp-z/server` 2.5.0.** Before 2.5.0 the server writes such names into links unescaped, so `pdf-image` refuses the returned `uri` for them (it cannot tell them from a query or an encoded separator); pass the stored name (`documentId`) instead. Names with spaces and Unicode work by link and by name. The same server version also stops a `filename` from writing outside the file store.
+- The tool descriptions and the README say which paths each transport accepts.
+
+### Fixed
+
+- Stored PNGs from `pdf-image` are served from `/files` as `image/png` instead of `application/pdf`.
+- **Security:** with `@mcp-z/server` before 2.5.0, a crafted `filename` such as `x/../../escape.pdf` passed to `pdf-document`, `pdf-layout` or `pdf-resume` over HTTP wrote the file outside the file store. `@mcp-z/server` 2.5.0 is now required (`^2.5.0`), and it drops the directory parts from `filename`, so the file stays inside the store.
+
 ## [3.5.3] - 2026-12-29
 
 ### Fixed

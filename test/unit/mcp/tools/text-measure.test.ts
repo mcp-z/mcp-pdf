@@ -4,9 +4,25 @@
 
 import assert from 'assert';
 import createTool from '../../../../src/mcp/tools/text-measure.ts';
+import { createExtra, createStorageContext } from '../../../lib/create-extra.ts';
+import { DEJAVU_SANS } from '../../../lib/fixture-fonts.ts';
 
 describe('text-measure tool', () => {
   const tool = createTool();
+
+  describe('local font paths', () => {
+    const storage = (transport: { type: 'stdio' } | { type: 'http'; port: number }) => createStorageContext({ resourceStoreUri: 'file:///unused', transport });
+
+    it('refuses one when there is no storage context, assuming HTTP', async () => {
+      await assert.rejects(tool.handler({ font: DEJAVU_SANS, items: [{ text: 'x' }] }), /Local font paths are only available when the server runs over stdio/);
+    });
+
+    it('refuses one over http and opens it over stdio', async () => {
+      await assert.rejects(tool.handler({ font: DEJAVU_SANS, items: [{ text: 'x' }] }, createExtra(storage({ type: 'http', port: 9010 }))), /only available when the server runs over stdio/);
+      const result = await tool.handler({ font: DEJAVU_SANS, items: [{ text: 'x' }] }, createExtra(storage({ type: 'stdio' })));
+      assert.ok(result.structuredContent);
+    });
+  });
 
   it('measures single text item', async () => {
     const result = await tool.handler({

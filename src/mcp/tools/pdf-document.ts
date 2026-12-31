@@ -15,6 +15,7 @@ import PDFDocument from 'pdfkit';
 import { z } from 'zod';
 import { DEFAULT_HEADING_FONT_SIZE, DEFAULT_TEXT_FONT_SIZE, getDefaultMargins, type Margins, type PageSizePreset } from '../../constants.ts';
 import { registerEmojiFont } from '../../lib/emoji-renderer.ts';
+import { assertFontSource } from '../../lib/font-source.ts';
 import { hasEmoji, setupFonts } from '../../lib/fonts.ts';
 import { resolveImageDimensions } from '../../lib/image-dimensions.ts';
 import { resolveContentImages } from '../../lib/image-source.ts';
@@ -103,6 +104,9 @@ export default function createTool() {
     const hyperlinkColor = color?.hyperlink ?? '#0066CC';
 
     try {
+      // A local font path would let an HTTP caller make the server open its own files
+      assertFontSource(font, transport.type);
+
       // Images become local files first: URLs are downloaded, local paths are honored over stdio only
       const content = await resolveContentImages(requestedContent, transport.type);
 

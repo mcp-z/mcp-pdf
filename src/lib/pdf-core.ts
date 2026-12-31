@@ -20,7 +20,7 @@ import type { FontConfig } from './types/typography.ts';
  * Description of the `font` input shared by every tool that draws or measures text
  */
 export const FONT_OPTION_DESCRIPTION =
-  'Font (default: auto, a Unicode system font). Built-ins Helvetica, Times-Roman and Courier cover Latin-1 only. A path or URL to a .ttf, .otf or .ttc file renders every script the font covers; a .ttc collection supplies its own bold and italic faces, and bold or italic the font lacks is synthesized.';
+  'Font (default: auto, a Unicode system font). Built-ins Helvetica, Times-Roman and Courier cover Latin-1 only. An https URL on a public host to a .ttf, .otf or .ttc file renders every script the font covers; over stdio a path to such a file on this machine works too, but over HTTP a local path is never opened; a .ttc collection supplies its own bold and italic faces, and bold or italic the font lacks is synthesized.';
 
 /**
  * Description of the `markdown` input shared by every tool that draws text

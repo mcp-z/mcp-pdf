@@ -15,6 +15,7 @@
 import { type CallToolResult, getFileUri, ProtocolError, ProtocolErrorCode, type ToolModule, writeFile } from '@mcp-z/server';
 import { z } from 'zod';
 import type { Margins, PageSizePreset } from '../../constants.ts';
+import { assertFontSource } from '../../lib/font-source.ts';
 import { FONT_OPTION_DESCRIPTION, MARKDOWN_OPTION_DESCRIPTION } from '../../lib/pdf-core.ts';
 import { generateResumePDFBuffer, type RenderOptions, type TypographyOptions } from '../../lib/resume-pdf-generator.ts';
 import { validateResume } from '../../lib/validator.ts';
@@ -87,6 +88,9 @@ export default function createTool() {
     const { filename = 'resume.pdf', resume, font, markdown, color, pageSize, sections, layout, styling } = args;
 
     try {
+      // A local font path would let an HTTP caller make the server open its own files
+      assertFontSource(font, transport.type);
+
       // Validate resume against JSON Schema
       const validation = validateResume(resume);
       if (!validation.valid) {

@@ -4,6 +4,7 @@ import { existsSync } from 'fs';
 import { basename, extname } from 'path';
 import type PDFKit from 'pdfkit';
 import { downloadFile, FONT_CACHE_DIR } from './download.ts';
+import { isLocalFontPath } from './font-source.ts';
 import type { FontConfig } from './types/typography.ts';
 
 export { FONT_CACHE_DIR, IMAGE_CACHE_DIR, MAX_DOWNLOAD_BYTES } from './download.ts';
@@ -90,7 +91,7 @@ export interface FontOptions {
 
 /**
  * Resolve font specification to actual font path or name
- * Supports: PDF standard fonts, absolute paths, https URLs on public hosts, 'auto' detection
+ * Supports: PDF standard fonts, local paths (stdio only: the tools refuse them over HTTP), https URLs on public hosts, 'auto' detection
  * Returns null if font cannot be resolved (caller should use fallback)
  * Throws if a URL is refused or its download fails
  */
@@ -106,8 +107,8 @@ export async function resolveFont(fontSpec: string, options: FontOptions = {}): 
     return getSystemFont();
   }
 
-  // 3. Absolute path
-  if (fontSpec.startsWith('/') || fontSpec.match(/^[A-Z]:\\/)) {
+  // 3. Local path (the same definition HTTP callers are refused: see font-source.ts)
+  if (isLocalFontPath(fontSpec)) {
     return existsSync(fontSpec) ? fontSpec : null;
   }
 

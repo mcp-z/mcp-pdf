@@ -45,13 +45,13 @@ export async function createHTTPServer(config: ServerConfig, overrides?: Runtime
     allowedHosts: publicUrl ? [publicUrl.host] : undefined,
   });
 
-  // '/files' serves generated PDFs by content-addressed name and reads no auth
+  // '/files' serves generated PDFs and PNGs by content-addressed name and reads no auth
   // state, so it's fine to keep this reachable cross-origin - scoped to this route
   // only, never in front of '/mcp'.
   const fileRouter = createFileServingRouter(
     { resourceStoreUri: config.resourceStoreUri },
     {
-      contentType: 'application/pdf',
+      contentType: (filename) => (filename.toLowerCase().endsWith('.png') ? 'image/png' : 'application/pdf'),
       contentDisposition: 'attachment',
     }
   );

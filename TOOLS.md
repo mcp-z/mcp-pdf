@@ -437,6 +437,11 @@ Create a flowing PDF document with automatic pagination. Takes the same `font` a
 
 Render PDF pages to PNG images for previews or export.
 
+`pdfPath` is the PDF to render:
+
+- **HTTP:** only a PDF this server made, given as the link (`uri`) or the stored name (`documentId`) that `pdf-document`, `pdf-layout` or `pdf-resume` returned. The file must be directly inside the server's file store. Any other path, `file://` link, link to another host or route, or name with `..` or a separator is refused with `pdfPath must be the link (uri) or the stored name that a pdf-* tool returned when the server runs over HTTP`, before any file is opened.
+- **stdio:** the `file://` link (`uri`) the pdf-* tools return (names with spaces and Unicode work), or an absolute or relative path to any PDF on this machine. The stored name is not accepted over stdio: it would be read as a path from the working directory.
+
 ### text-measure
 
 Measure text width and height before layout. Takes the same `font` and `markdown` options as pdf-layout, and reports the size pdf-layout and pdf-document draw the same text at.
@@ -447,7 +452,8 @@ Measure text width and height before layout. Takes the same `font` and `markdown
 
 - `auto` (default) - a Unicode system font, such as Arial Unicode on macOS or Noto Sans on Linux
 - `Helvetica`, `Times-Roman`, `Courier` - built into every PDF reader, Latin-1 characters only
-- a path or URL to a `.ttf`, `.otf` or `.ttc` file - renders every script the font covers. URLs must be https on a public host (redirects are checked the same way), at most 20 MB; each URL is downloaded once into `~/.mcp-z/mcp-pdf/cache/fonts/`
+- an https URL to a `.ttf`, `.otf` or `.ttc` file - renders every script the font covers. URLs must be on a public host (redirects are checked the same way), at most 20 MB; each URL is downloaded once into `~/.mcp-z/mcp-pdf/cache/fonts/`
+- over stdio only, a path to such a file on this machine. Over HTTP a local font path is never opened: an absolute path, Windows drive or UNC path, or `file://` link is refused with `Local font paths are only available when the server runs over stdio`, and any other name that is not a standard font, `auto` or an https link is ignored and the default font is used
 
 Bold and italic use the font's own faces when it has them: the built-in fonts do, and a `.ttc` collection supplies whichever bold and italic faces it contains. A font file with a single style gets synthesized bold (thickened outlines) and italic (slanted), as browsers do.
 
