@@ -71,7 +71,7 @@
     "mdast-util-from-markdown": "^2.0.2",
     "module-root-sync": "^2.0.0",
     "pdf-to-png-converter": "^4.2.0",
-    "pdfkit": "^0.21.0",
+    "pdfkit": "^0.22.0",
     "pino": "^10.0.0",
     "staged-cache": "^0.2.1",
     "unist-util-visit": "^5.0.0",

@@ -42,6 +42,8 @@ Save one of these configurations as `.mcp.json` in the directory where you will 
 
 `start` is an extension used by `npx @mcp-z/cli up` to launch HTTP servers for you. The MCP endpoint is `/mcp`.
 
+The server listens on `127.0.0.1` only, so other machines cannot reach it. It has no sign-in: a reverse proxy or tunnel in front of it lets everyone who can reach the proxy use it.
+
 ## First use
 
 ```bash
