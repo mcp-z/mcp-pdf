@@ -57,6 +57,17 @@ describe('Config parsing', () => {
   });
 
   describe('logLevel parsing', () => {
+    it('refuses an argument without a value', () => {
+      for (const name of ['log-level', 'resource-store-uri', 'base-url']) {
+        for (const args of [[`--${name}=`], [`--${name}`], [`--${name}`, '--headless']]) assert.throws(() => setup.parseConfig(args, {}), new RegExp(`--${name} is empty or has no value`));
+      }
+    });
+
+    it('takes empty environment variables as not set', () => {
+      const env = {};
+      assert.deepStrictEqual(setup.parseConfig(['--port=3000'], { ...env, LOG_LEVEL: '', RESOURCE_STORE_URI: '', BASE_URL: '' }), setup.parseConfig(['--port=3000'], env));
+    });
+
     it('parses LOG_LEVEL env var', () => {
       const config = setup.parseConfig([], {
         LOG_LEVEL: 'debug',

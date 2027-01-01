@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.6.2] - 2026-12-31
+
+### Security
+
+- An empty `RESOURCE_STORE_URI` or `--resource-store-uri` made the folder the server was started in the file store. Over HTTP, `/files` then gave out any file directly in that folder, such as `.env`, without sign-in. The empty variable is now taken as not set, and the empty argument is refused.
+
+### Fixed
+
+- Empty `LOG_LEVEL` and `BASE_URL` are taken as not set.
+- `--log-level`, `--resource-store-uri` and `--base-url` without a value are refused. Before, a following option could be taken as the value.
+
 ## [3.6.1] - 2026-12-31
 
 ### Changed
